@@ -8,6 +8,8 @@ public final class Constants {
     public static final String CAPACIDADES_PATH = "/api/v1/capacidades";
     public static final String CAPACIDADES_EXISTENTES_PATH = CAPACIDADES_PATH + "/existentes";
     public static final String BOOTCAMP_CAPACIDADES_PATH = "/api/v1/bootcamps/{idBootcamp}/capacidades";
+    public static final String BOOTCAMPS_CAPACIDADES_PATH = "/api/v1/bootcamps/capacidades";
+    public static final String BOOTCAMPS_CAPACIDADES_ORDENADAS_PATH = BOOTCAMPS_CAPACIDADES_PATH + "/ordenadas";
 
     public static final String NOMBRE_OBLIGATORIO_MESSAGE = "El nombre de la capacidad es obligatorio";
     public static final String DESCRIPCION_OBLIGATORIA_MESSAGE = "La descripcion de la capacidad es obligatoria";

@@ -1,5 +1,6 @@
 package com.bootcamp.capacidad.r2dbc.adapter;
 
+import com.bootcamp.capacidad.model.capacidad.Direccion;
 import com.bootcamp.capacidad.model.capacidadbootcamp.CapacidadBootcamp;
 import com.bootcamp.capacidad.model.capacidadbootcamp.gateways.CapacidadBootcampRepository;
 import com.bootcamp.capacidad.r2dbc.entity.CapacidadBootcampEntity;
@@ -29,5 +30,18 @@ public class CapacidadBootcampRepositoryAdapter extends ReactiveAdapterOperation
     @Override
     public Mono<Void> saveAll(List<CapacidadBootcamp> vinculos) {
         return transactionalOperator.transactional(saveAllEntities(Flux.fromIterable(vinculos)).then());
+    }
+
+    @Override
+    public Flux<CapacidadBootcamp> findByBootcamps(List<Long> idsBootcamp) {
+        return repository.findByIdBootcampIn(idsBootcamp).map(this::toEntity);
+    }
+
+    @Override
+    public Flux<Long> findIdsBootcampOrdenadosPorCantidad(Direccion direccion, int page, int size) {
+        long offset = (long) page * size;
+        return direccion == Direccion.ASC
+                ? repository.findIdsBootcampOrdenadosPorCantidadAsc(size, offset)
+                : repository.findIdsBootcampOrdenadosPorCantidadDesc(size, offset);
     }
 }
