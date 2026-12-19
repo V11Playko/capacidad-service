@@ -17,6 +17,8 @@ public final class Constants {
     public static final String PAGINA_INVALIDA_MESSAGE = "page debe ser 0 o mayor y size debe ser 1 o mayor";
     public static final String CAMPO_ORDEN_INVALIDO_MESSAGE = "sortBy debe ser nombre o cantidadTecnologias";
     public static final String DIRECCION_INVALIDA_MESSAGE = "direction debe ser asc o desc";
+    public static final String NO_AUTENTICADO_MESSAGE = "Token ausente, invalido o vencido";
+    public static final String SIN_PERMISOS_MESSAGE = "No tiene permisos para esta operacion";
     public static final String PETICION_INVALIDA_MESSAGE = "La peticion no es valida";
     public static final String ERROR_INTERNO_MESSAGE = "Error interno del servidor";
 }

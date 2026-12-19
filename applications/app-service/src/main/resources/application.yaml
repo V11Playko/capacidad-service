@@ -32,3 +32,5 @@ adapters:
     schema: ${DB_SCHEMA:public}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+jwt:
+  secret: ${JWT_SECRET}
