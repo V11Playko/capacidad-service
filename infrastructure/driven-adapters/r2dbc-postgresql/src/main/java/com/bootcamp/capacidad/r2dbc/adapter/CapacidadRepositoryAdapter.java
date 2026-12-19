@@ -40,6 +40,11 @@ public class CapacidadRepositoryAdapter extends ReactiveAdapterOperations<Capaci
     }
 
     @Override
+    public Flux<Long> findIdsExistentes(List<Long> ids) {
+        return repository.findAllById(ids).map(CapacidadEntity::getId);
+    }
+
+    @Override
     public Mono<Long> count() {
         return repository.count();
     }

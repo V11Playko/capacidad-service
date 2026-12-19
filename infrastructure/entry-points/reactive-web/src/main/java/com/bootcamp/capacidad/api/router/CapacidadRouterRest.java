@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
+import static com.bootcamp.capacidad.api.config.Constants.CAPACIDADES_EXISTENTES_PATH;
 import static com.bootcamp.capacidad.api.config.Constants.CAPACIDADES_PATH;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
@@ -43,6 +44,20 @@ public class CapacidadRouterRest {
                                     @ApiResponse(responseCode = "400", description = "Datos invalidos o tecnologias que no existen",
                                             content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
                                     @ApiResponse(responseCode = "503", description = "Servicio de tecnologias no disponible",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+                            })),
+            @RouterOperation(
+                    path = CAPACIDADES_EXISTENTES_PATH,
+                    method = RequestMethod.GET,
+                    beanClass = CapacidadHandler.class,
+                    beanMethod = "consultarCapacidadesExistentes",
+                    operation = @Operation(
+                            operationId = "consultarCapacidadesExistentes",
+                            summary = "Ids que existen entre las capacidades pedidas",
+                            parameters = @Parameter(name = "ids", in = ParameterIn.QUERY, required = true, description = "Ids separados por coma", example = "1,2,3"),
+                            responses = {
+                                    @ApiResponse(responseCode = "200", description = "Ids existentes"),
+                                    @ApiResponse(responseCode = "400", description = "Ids invalidos",
                                             content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
                             })),
             @RouterOperation(
@@ -71,6 +86,7 @@ public class CapacidadRouterRest {
     @Bean
     public RouterFunction<ServerResponse> capacidadRouterFunction(CapacidadHandler capacidadHandler) {
         return route(POST(CAPACIDADES_PATH), capacidadHandler::registrarCapacidad)
+                .andRoute(GET(CAPACIDADES_EXISTENTES_PATH), capacidadHandler::consultarCapacidadesExistentes)
                 .andRoute(GET(CAPACIDADES_PATH), capacidadHandler::listarCapacidades);
     }
 }

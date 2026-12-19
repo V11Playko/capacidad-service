@@ -12,12 +12,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Mono;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class CapacidadHandler {
 
+    private static final String IDS_PARAM = "ids";
     private static final String PAGE_PARAM = "page";
     private static final String SIZE_PARAM = "size";
     private static final String SORT_BY_PARAM = "sortBy";
@@ -43,6 +48,23 @@ public class CapacidadHandler {
                 .flatMap(capacidadUseCase::listar)
                 .map(capacidadResponseMapper::toPaginaResponse)
                 .flatMap(pagina -> ServerResponse.ok().bodyValue(pagina));
+    }
+
+    public Mono<ServerResponse> consultarCapacidadesExistentes(ServerRequest serverRequest) {
+        return Mono.fromCallable(() -> leerIds(serverRequest))
+                .flatMapMany(capacidadUseCase::consultarExistentes)
+                .collectList()
+                .flatMap(existentes -> ServerResponse.ok().bodyValue(existentes));
+    }
+
+    private List<Long> leerIds(ServerRequest serverRequest) {
+        String ids = serverRequest.queryParam(IDS_PARAM)
+                .orElseThrow(() -> new ServerWebInputException(IDS_PARAM));
+        try {
+            return Arrays.stream(ids.split(",")).map(String::trim).map(Long::valueOf).toList();
+        } catch (NumberFormatException e) {
+            throw new ServerWebInputException(IDS_PARAM);
+        }
     }
 
     private ConsultaCapacidades leerConsulta(ServerRequest serverRequest) {

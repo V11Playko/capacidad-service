@@ -39,6 +39,8 @@ public class SecurityConfig {
                         .pathMatchers("/v3/**", "/swagger-ui/**", "/webjars/**", "/actuator/health/**").permitAll()
                         .pathMatchers(HttpMethod.POST, Constants.CAPACIDADES_PATH).hasRole(ADMIN)
                         .pathMatchers(HttpMethod.GET, Constants.CAPACIDADES_PATH).hasAnyRole(ADMIN, PERSONA)
+                        .pathMatchers(HttpMethod.GET, Constants.CAPACIDADES_EXISTENTES_PATH).hasAnyRole(ADMIN, PERSONA)
+                        .pathMatchers(HttpMethod.POST, Constants.BOOTCAMP_CAPACIDADES_PATH).hasRole(ADMIN)
                         .anyExchange().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityErrorHandlers)

@@ -1,6 +1,7 @@
 package com.bootcamp.capacidad.api.exceptionhandler;
 
 import com.bootcamp.capacidad.api.dto.response.ErrorResponseDto;
+import com.bootcamp.capacidad.model.exception.CapacidadesRequeridasException;
 import com.bootcamp.capacidad.model.exception.CampoOrdenInvalidoException;
 import com.bootcamp.capacidad.model.exception.DescripcionObligatoriaException;
 import com.bootcamp.capacidad.model.exception.DireccionInvalidaException;
@@ -28,6 +29,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 import static com.bootcamp.capacidad.api.config.Constants.CAMPO_ORDEN_INVALIDO_MESSAGE;
+import static com.bootcamp.capacidad.api.config.Constants.CAPACIDADES_REQUERIDAS_MESSAGE;
 import static com.bootcamp.capacidad.api.config.Constants.DESCRIPCION_OBLIGATORIA_MESSAGE;
 import static com.bootcamp.capacidad.api.config.Constants.DIRECCION_INVALIDA_MESSAGE;
 import static com.bootcamp.capacidad.api.config.Constants.ERROR_INTERNO_MESSAGE;
@@ -72,6 +74,7 @@ public class GlobalExceptionHandler implements WebExceptionHandler {
             case TecnologiasMaximasException e -> respuesta(HttpStatus.BAD_REQUEST, TECNOLOGIAS_MAXIMAS_MESSAGE);
             case TecnologiasRepetidasException e -> respuesta(HttpStatus.BAD_REQUEST, TECNOLOGIAS_REPETIDAS_MESSAGE);
             case TecnologiaNoExisteException e -> respuesta(HttpStatus.BAD_REQUEST, TECNOLOGIA_NO_EXISTE_MESSAGE);
+            case CapacidadesRequeridasException e -> respuesta(HttpStatus.BAD_REQUEST, CAPACIDADES_REQUERIDAS_MESSAGE);
             case PaginaInvalidaException e -> respuesta(HttpStatus.BAD_REQUEST, PAGINA_INVALIDA_MESSAGE);
             case CampoOrdenInvalidoException e -> respuesta(HttpStatus.BAD_REQUEST, CAMPO_ORDEN_INVALIDO_MESSAGE);
             case DireccionInvalidaException e -> respuesta(HttpStatus.BAD_REQUEST, DIRECCION_INVALIDA_MESSAGE);

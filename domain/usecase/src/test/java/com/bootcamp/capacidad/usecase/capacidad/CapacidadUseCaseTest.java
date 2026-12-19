@@ -350,4 +350,13 @@ class CapacidadUseCaseTest {
         assertThrows(CampoOrdenInvalidoException.class, () -> CampoOrden.desde("precio"));
         assertThrows(DireccionInvalidaException.class, () -> Direccion.desde("arriba"));
     }
+
+    @Test
+    void consultarExistentes_deberiaDevolverLosIdsQueExisten() {
+        when(capacidadRepository.findIdsExistentes(List.of(1L, 2L, 99L))).thenReturn(Flux.just(1L, 2L));
+
+        StepVerifier.create(capacidadUseCase.consultarExistentes(List.of(1L, 2L, 99L)))
+                .expectNext(1L, 2L)
+                .verifyComplete();
+    }
 }

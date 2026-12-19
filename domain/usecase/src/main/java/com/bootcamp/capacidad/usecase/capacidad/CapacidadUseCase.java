@@ -17,6 +17,7 @@ import com.bootcamp.capacidad.model.tecnologia.Tecnologia;
 import com.bootcamp.capacidad.model.tecnologia.TecnologiasDeCapacidad;
 import com.bootcamp.capacidad.model.tecnologia.gateways.TecnologiaGateway;
 import lombok.RequiredArgsConstructor;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -70,6 +71,11 @@ public class CapacidadUseCase {
         capacidad.setNombre(nombre);
         capacidad.setDescripcion(descripcion);
         return capacidad;
+    }
+
+    // HU04: ids que existen entre los pedidos
+    public Flux<Long> consultarExistentes(List<Long> ids) {
+        return capacidadRepository.findIdsExistentes(ids);
     }
 
     public Mono<Pagina<CapacidadConTecnologias>> listar(ConsultaCapacidades consulta) {

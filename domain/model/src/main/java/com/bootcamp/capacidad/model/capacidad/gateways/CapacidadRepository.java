@@ -16,5 +16,7 @@ public interface CapacidadRepository {
 
     Flux<Capacidad> findAllByIds(List<Long> ids);
 
+    Flux<Long> findIdsExistentes(List<Long> ids);
+
     Mono<Long> count();
 }
