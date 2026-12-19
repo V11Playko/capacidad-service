@@ -2,6 +2,7 @@ package com.bootcamp.capacidad.api.config;
 
 import com.bootcamp.capacidad.api.handler.CapacidadHandler;
 import com.bootcamp.capacidad.api.mapper.ICapacidadRequestMapper;
+import com.bootcamp.capacidad.api.mapper.ICapacidadResponseMapper;
 import com.bootcamp.capacidad.api.router.CapacidadRouterRest;
 import com.bootcamp.capacidad.usecase.capacidad.CapacidadUseCase;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,9 @@ class ConfigTest {
 
     @MockitoBean
     private ICapacidadRequestMapper capacidadRequestMapper;
+
+    @MockitoBean
+    private ICapacidadResponseMapper capacidadResponseMapper;
 
     @Autowired
     private WebTestClient webTestClient;
