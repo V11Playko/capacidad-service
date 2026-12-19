@@ -1,18 +1,27 @@
 package com.bootcamp.capacidad.api.config;
 
-import com.bootcamp.capacidad.api.Handler;
-import com.bootcamp.capacidad.api.RouterRest;
+import com.bootcamp.capacidad.api.handler.CapacidadHandler;
+import com.bootcamp.capacidad.api.mapper.ICapacidadRequestMapper;
+import com.bootcamp.capacidad.api.router.CapacidadRouterRest;
+import com.bootcamp.capacidad.usecase.capacidad.CapacidadUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-@ContextConfiguration(classes = {RouterRest.class, Handler.class})
+@ContextConfiguration(classes = {CapacidadRouterRest.class, CapacidadHandler.class})
 @WebFluxTest
 @Import({CorsConfig.class, SecurityHeadersConfig.class})
 class ConfigTest {
+
+    @MockitoBean
+    private CapacidadUseCase capacidadUseCase;
+
+    @MockitoBean
+    private ICapacidadRequestMapper capacidadRequestMapper;
 
     @Autowired
     private WebTestClient webTestClient;
@@ -20,9 +29,9 @@ class ConfigTest {
     @Test
     void corsConfigurationShouldAllowOrigins() {
         webTestClient.get()
-                .uri("/api/usecase/path")
+                .uri("/api/no-existe")
                 .exchange()
-                .expectStatus().isOk()
+                .expectStatus().isNotFound()
                 .expectHeader().valueEquals("Content-Security-Policy",
                         "default-src 'self'; frame-ancestors 'self'; form-action 'self'")
                 .expectHeader().valueEquals("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")

@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8081
 spring:
   application:
     name: "CapacidadService"
@@ -20,33 +20,15 @@ management:
     health:
       probes:
         enabled: true
-  health:
-    circuitbreakers:
-      enabled: true
 cors:
-  allowed-origins: "http://localhost:4200,http://localhost:8080"
+  allowed-origins: "http://localhost:4200,http://localhost:8081"
 adapter:
   restconsumer:
     timeout: 5000
-    url: "http://localhost:8080"
-resilience4j:
-  circuitbreaker:
-    instances:
-      testGet:
-        registerHealthIndicator: true
-        failureRateThreshold: 50
-        slowCallRateThreshold: 50
-        slowCallDurationThreshold: "2s"
-        permittedNumberOfCallsInHalfOpenState: 3
-        slidingWindowSize: 10
-        minimumNumberOfCalls: 10
-        waitDurationInOpenState: "10s"
-      testPost:
-        registerHealthIndicator: true
-        failureRateThreshold: 50
-        slowCallRateThreshold: 50
-        slowCallDurationThreshold: "2s"
-        permittedNumberOfCallsInHalfOpenState: 3
-        slidingWindowSize: 10
-        minimumNumberOfCalls: 10
-        waitDurationInOpenState: "10s"
+    url: ${TECNOLOGIA_SERVICE_URL:http://localhost:8080}
+adapters:
+  r2dbc:
+    url: ${DB_URL}
+    schema: ${DB_SCHEMA:public}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
