@@ -41,6 +41,7 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.GET, Constants.CAPACIDADES_PATH).hasAnyRole(ADMIN, PERSONA)
                         .pathMatchers(HttpMethod.GET, Constants.CAPACIDADES_EXISTENTES_PATH).hasAnyRole(ADMIN, PERSONA)
                         .pathMatchers(HttpMethod.POST, Constants.BOOTCAMP_CAPACIDADES_PATH).hasRole(ADMIN)
+                        .pathMatchers(HttpMethod.DELETE, Constants.BOOTCAMP_CAPACIDADES_PATH).hasRole(ADMIN)
                         .pathMatchers(HttpMethod.GET, Constants.BOOTCAMPS_CAPACIDADES_PATH, Constants.BOOTCAMPS_CAPACIDADES_ORDENADAS_PATH)
                         .hasAnyRole(ADMIN, PERSONA)
                         .anyExchange().authenticated())

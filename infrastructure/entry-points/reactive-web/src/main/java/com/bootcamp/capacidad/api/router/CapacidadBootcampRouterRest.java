@@ -23,6 +23,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import static com.bootcamp.capacidad.api.config.Constants.BOOTCAMPS_CAPACIDADES_ORDENADAS_PATH;
 import static com.bootcamp.capacidad.api.config.Constants.BOOTCAMPS_CAPACIDADES_PATH;
 import static com.bootcamp.capacidad.api.config.Constants.BOOTCAMP_CAPACIDADES_PATH;
+import static org.springframework.web.reactive.function.server.RequestPredicates.DELETE;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
@@ -84,12 +85,27 @@ public class CapacidadBootcampRouterRest {
                                             content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
                                     @ApiResponse(responseCode = "503", description = "Servicio de tecnologias no disponible",
                                             content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+                            })),
+            @RouterOperation(
+                    path = BOOTCAMP_CAPACIDADES_PATH,
+                    method = RequestMethod.DELETE,
+                    beanClass = CapacidadBootcampHandler.class,
+                    beanMethod = "liberarCapacidades",
+                    operation = @Operation(
+                            operationId = "liberarCapacidades",
+                            summary = "Desvincular un bootcamp y borrar las capacidades que ningun otro bootcamp usa",
+                            parameters = @Parameter(name = "idBootcamp", in = ParameterIn.PATH, required = true),
+                            responses = {
+                                    @ApiResponse(responseCode = "204", description = "Capacidades liberadas"),
+                                    @ApiResponse(responseCode = "503", description = "Servicio de tecnologias no disponible",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
                             }))
     })
     @Bean
     public RouterFunction<ServerResponse> capacidadBootcampRouterFunction(CapacidadBootcampHandler capacidadBootcampHandler) {
         return route(POST(BOOTCAMP_CAPACIDADES_PATH), capacidadBootcampHandler::asociarCapacidades)
                 .andRoute(GET(BOOTCAMPS_CAPACIDADES_ORDENADAS_PATH), capacidadBootcampHandler::consultarBootcampsOrdenadosPorCantidad)
-                .andRoute(GET(BOOTCAMPS_CAPACIDADES_PATH), capacidadBootcampHandler::consultarCapacidadesPorBootcamps);
+                .andRoute(GET(BOOTCAMPS_CAPACIDADES_PATH), capacidadBootcampHandler::consultarCapacidadesPorBootcamps)
+                .andRoute(DELETE(BOOTCAMP_CAPACIDADES_PATH), capacidadBootcampHandler::liberarCapacidades);
     }
 }

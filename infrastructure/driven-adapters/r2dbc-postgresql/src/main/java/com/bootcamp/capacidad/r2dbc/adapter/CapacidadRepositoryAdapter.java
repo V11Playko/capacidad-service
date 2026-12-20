@@ -29,6 +29,11 @@ public class CapacidadRepositoryAdapter extends ReactiveAdapterOperations<Capaci
     }
 
     @Override
+    public Mono<Void> deleteAllByIds(List<Long> ids) {
+        return repository.deleteAllById(ids);
+    }
+
+    @Override
     public Flux<Capacidad> findPageOrdenadaPorNombre(int page, int size, Direccion direccion) {
         Sort orden = Sort.by(Sort.Direction.valueOf(direccion.name()), "nombre").and(Sort.by("id"));
         return repository.findAllBy(PageRequest.of(page, size, orden)).map(this::toEntity);

@@ -16,4 +16,10 @@ public interface CapacidadBootcampRepository {
 
     // Ids de bootcamp de una pagina ordenada por cantidad de capacidades
     Flux<Long> findIdsBootcampOrdenadosPorCantidad(Direccion direccion, int page, int size);
+
+    // Borra los vinculos de un bootcamp
+    Mono<Void> deleteByBootcamp(Long idBootcamp);
+
+    // De las capacidades pedidas, las que todavia tienen algun bootcamp vinculado
+    Flux<Long> findIdsCapacidadConVinculo(List<Long> idsCapacidad);
 }

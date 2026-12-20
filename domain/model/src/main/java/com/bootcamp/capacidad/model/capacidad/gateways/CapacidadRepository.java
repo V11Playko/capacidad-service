@@ -12,6 +12,8 @@ public interface CapacidadRepository {
 
     Mono<Void> deleteById(Long id);
 
+    Mono<Void> deleteAllByIds(List<Long> ids);
+
     Flux<Capacidad> findPageOrdenadaPorNombre(int page, int size, Direccion direccion);
 
     Flux<Capacidad> findAllByIds(List<Long> ids);

@@ -33,6 +33,16 @@ public class CapacidadBootcampRepositoryAdapter extends ReactiveAdapterOperation
     }
 
     @Override
+    public Mono<Void> deleteByBootcamp(Long idBootcamp) {
+        return repository.deleteByBootcamp(idBootcamp).then();
+    }
+
+    @Override
+    public Flux<Long> findIdsCapacidadConVinculo(List<Long> idsCapacidad) {
+        return repository.findIdsCapacidadConVinculo(idsCapacidad);
+    }
+
+    @Override
     public Flux<CapacidadBootcamp> findByBootcamps(List<Long> idsBootcamp) {
         return repository.findByIdBootcampIn(idsBootcamp).map(this::toEntity);
     }

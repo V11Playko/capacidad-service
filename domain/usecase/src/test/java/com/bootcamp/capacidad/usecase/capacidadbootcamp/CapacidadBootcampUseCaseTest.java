@@ -11,6 +11,7 @@ import com.bootcamp.capacidad.model.exception.TecnologiaServicioNoDisponibleExce
 import com.bootcamp.capacidad.model.tecnologia.Tecnologia;
 import com.bootcamp.capacidad.model.tecnologia.TecnologiasDeCapacidad;
 import com.bootcamp.capacidad.model.tecnologia.gateways.TecnologiaGateway;
+import com.bootcamp.capacidad.model.transaccion.gateways.TransaccionGateway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -44,6 +45,9 @@ class CapacidadBootcampUseCaseTest {
 
     @Mock
     private TecnologiaGateway tecnologiaGateway;
+
+    @Mock
+    private TransaccionGateway transaccionGateway;
 
     @InjectMocks
     private CapacidadBootcampUseCase capacidadBootcampUseCase;
@@ -183,5 +187,62 @@ class CapacidadBootcampUseCaseTest {
                 .expectError(PaginaInvalidaException.class).verify();
 
         verify(capacidadBootcampRepository, never()).findIdsBootcampOrdenadosPorCantidad(any(), anyInt(), anyInt());
+    }
+
+    private void transaccionEjecutaLoRecibido() {
+        when(transaccionGateway.ejecutar(any())).thenAnswer(invocacion -> invocacion.getArgument(0));
+    }
+
+    @Test
+    void liberar_deberiaBorrarSoloLasCapacidadesQueNingunOtroBootcampUsa() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadBootcampRepository.findByBootcamps(List.of(5L))).thenReturn(Flux.just(vinculo(1L, 5L), vinculo(2L, 5L), vinculo(3L, 5L)));
+        when(capacidadBootcampRepository.deleteByBootcamp(5L)).thenReturn(Mono.empty());
+        when(capacidadBootcampRepository.findIdsCapacidadConVinculo(List.of(1L, 2L, 3L))).thenReturn(Flux.just(2L));
+        when(capacidadRepository.deleteAllByIds(List.of(1L, 3L))).thenReturn(Mono.empty());
+        when(tecnologiaGateway.liberar(List.of(1L, 3L))).thenReturn(Mono.empty());
+
+        StepVerifier.create(capacidadBootcampUseCase.liberar(5L)).verifyComplete();
+
+        verify(capacidadRepository).deleteAllByIds(List.of(1L, 3L));
+        verify(tecnologiaGateway).liberar(List.of(1L, 3L));
+    }
+
+    @Test
+    void liberar_noDeberiaBorrarCapacidadesNiTecnologias_cuandoOtrosBootcampsLasUsan() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadBootcampRepository.findByBootcamps(List.of(5L))).thenReturn(Flux.just(vinculo(1L, 5L)));
+        when(capacidadBootcampRepository.deleteByBootcamp(5L)).thenReturn(Mono.empty());
+        when(capacidadBootcampRepository.findIdsCapacidadConVinculo(List.of(1L))).thenReturn(Flux.just(1L));
+
+        StepVerifier.create(capacidadBootcampUseCase.liberar(5L)).verifyComplete();
+
+        verify(capacidadRepository, never()).deleteAllByIds(any());
+        verify(tecnologiaGateway, never()).liberar(any());
+    }
+
+    @Test
+    void liberar_noDeberiaHacerNada_cuandoElBootcampNoTieneVinculos() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadBootcampRepository.findByBootcamps(List.of(5L))).thenReturn(Flux.empty());
+
+        StepVerifier.create(capacidadBootcampUseCase.liberar(5L)).verifyComplete();
+
+        verify(capacidadBootcampRepository, never()).deleteByBootcamp(any());
+        verify(tecnologiaGateway, never()).liberar(any());
+    }
+
+    @Test
+    void liberar_deberiaPropagarElError_cuandoTecnologiaNoResponde() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadBootcampRepository.findByBootcamps(List.of(5L))).thenReturn(Flux.just(vinculo(1L, 5L)));
+        when(capacidadBootcampRepository.deleteByBootcamp(5L)).thenReturn(Mono.empty());
+        when(capacidadBootcampRepository.findIdsCapacidadConVinculo(List.of(1L))).thenReturn(Flux.empty());
+        when(capacidadRepository.deleteAllByIds(List.of(1L))).thenReturn(Mono.empty());
+        when(tecnologiaGateway.liberar(List.of(1L))).thenReturn(Mono.error(new TecnologiaServicioNoDisponibleException()));
+
+        StepVerifier.create(capacidadBootcampUseCase.liberar(5L))
+                .expectError(TecnologiaServicioNoDisponibleException.class)
+                .verify();
     }
 }

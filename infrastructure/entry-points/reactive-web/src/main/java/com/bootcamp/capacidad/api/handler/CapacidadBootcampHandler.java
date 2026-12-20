@@ -35,6 +35,12 @@ public class CapacidadBootcampHandler {
                 .then(ServerResponse.status(201).build());
     }
 
+    public Mono<ServerResponse> liberarCapacidades(ServerRequest serverRequest) {
+        return Mono.fromCallable(() -> leerIdBootcamp(serverRequest))
+                .flatMap(capacidadBootcampUseCase::liberar)
+                .then(ServerResponse.noContent().build());
+    }
+
     public Mono<ServerResponse> consultarCapacidadesPorBootcamps(ServerRequest serverRequest) {
         return Mono.fromCallable(() -> leerIdsBootcamp(serverRequest))
                 .flatMapMany(capacidadBootcampUseCase::consultarPorBootcamps)

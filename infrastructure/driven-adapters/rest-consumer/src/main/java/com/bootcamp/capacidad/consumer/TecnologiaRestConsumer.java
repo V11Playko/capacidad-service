@@ -69,6 +69,18 @@ public class TecnologiaRestConsumer implements TecnologiaGateway {
     }
 
     @Override
+    public Mono<Void> liberar(List<Long> idsCapacidad) {
+        String ids = idsCapacidad.stream().map(String::valueOf).collect(Collectors.joining(","));
+        return client.delete()
+                .uri(uri -> uri.path(POR_CAPACIDADES_PATH).queryParam("idsCapacidad", ids).build())
+                .retrieve()
+                .toBodilessEntity()
+                .then()
+                .doOnError(error -> log.error("Fallo al liberar las tecnologias de las capacidades en tecnologia-service", error))
+                .onErrorMap(WebClientException.class, error -> new TecnologiaServicioNoDisponibleException());
+    }
+
+    @Override
     public Flux<TecnologiasDeCapacidad> consultarOrdenadasPorCantidad(Direccion direccion, int page, int size) {
         return client.get()
                 .uri(uri -> uri.path(ORDENADAS_PATH)

@@ -12,6 +12,7 @@ import com.bootcamp.capacidad.model.exception.PaginaInvalidaException;
 import com.bootcamp.capacidad.model.tecnologia.Tecnologia;
 import com.bootcamp.capacidad.model.tecnologia.TecnologiasDeCapacidad;
 import com.bootcamp.capacidad.model.tecnologia.gateways.TecnologiaGateway;
+import com.bootcamp.capacidad.model.transaccion.gateways.TransaccionGateway;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,6 +26,7 @@ public class CapacidadBootcampUseCase {
     private final CapacidadBootcampRepository capacidadBootcampRepository;
     private final CapacidadRepository capacidadRepository;
     private final TecnologiaGateway tecnologiaGateway;
+    private final TransaccionGateway transaccionGateway;
 
     // HU04: guarda los vinculos de un bootcamp con sus capacidades
     public Mono<Void> asociar(Long idBootcamp, List<Long> idsCapacidades) {
@@ -60,6 +62,29 @@ public class CapacidadBootcampUseCase {
         return capacidadBootcampRepository.findIdsBootcampOrdenadosPorCantidad(direccion, page, size)
                 .collectList()
                 .flatMapMany(this::consultarPorBootcamps);
+    }
+
+    // HU06: desvincula el bootcamp y borra las capacidades que ningun otro bootcamp usa (y sus tecnologias sin uso)
+    public Mono<Void> liberar(Long idBootcamp) {
+        return transaccionGateway.ejecutar(capacidadBootcampRepository.findByBootcamps(List.of(idBootcamp))
+                .map(CapacidadBootcamp::getIdCapacidad)
+                .collectList()
+                .flatMap(idsCapacidad -> idsCapacidad.isEmpty()
+                        ? Mono.<Void>empty()
+                        : capacidadBootcampRepository.deleteByBootcamp(idBootcamp)
+                                .then(borrarHuerfanas(idsCapacidad))));
+    }
+
+    // El paso que no se puede revertir (tecnologia-service) va al final
+    private Mono<Void> borrarHuerfanas(List<Long> idsCapacidad) {
+        return capacidadBootcampRepository.findIdsCapacidadConVinculo(idsCapacidad)
+                .collectList()
+                .flatMap(conVinculo -> {
+                    List<Long> huerfanas = idsCapacidad.stream().filter(id -> !conVinculo.contains(id)).toList();
+                    return huerfanas.isEmpty()
+                            ? Mono.<Void>empty()
+                            : capacidadRepository.deleteAllByIds(huerfanas).then(tecnologiaGateway.liberar(huerfanas));
+                });
     }
 
     private Flux<BootcampCapacidades> armar(List<Long> idsBootcamp, List<CapacidadBootcamp> vinculos) {
