@@ -14,7 +14,6 @@ public interface TecnologiaGateway {
 
     Flux<TecnologiasDeCapacidad> consultarPorCapacidades(List<Long> idsCapacidad);
 
-    // Quita los vinculos de las capacidades borradas y elimina las tecnologias que quedan sin uso
     Mono<Void> liberar(List<Long> idsCapacidad);
 
     Flux<TecnologiasDeCapacidad> consultarOrdenadasPorCantidad(Direccion direccion, int page, int size);

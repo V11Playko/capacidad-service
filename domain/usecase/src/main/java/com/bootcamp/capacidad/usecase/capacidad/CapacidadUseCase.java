@@ -73,7 +73,6 @@ public class CapacidadUseCase {
         return capacidad;
     }
 
-    // HU04: ids que existen entre los pedidos
     public Flux<Long> consultarExistentes(List<Long> ids) {
         return capacidadRepository.findIdsExistentes(ids);
     }

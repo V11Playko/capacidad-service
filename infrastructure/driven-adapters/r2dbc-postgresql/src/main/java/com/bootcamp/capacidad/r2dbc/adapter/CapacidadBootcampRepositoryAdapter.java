@@ -26,7 +26,6 @@ public class CapacidadBootcampRepositoryAdapter extends ReactiveAdapterOperation
         this.transactionalOperator = transactionalOperator;
     }
 
-    // En una transaccion: si falla un vinculo no queda ninguno guardado
     @Override
     public Mono<Void> saveAll(List<CapacidadBootcamp> vinculos) {
         return transactionalOperator.transactional(saveAllEntities(Flux.fromIterable(vinculos)).then());

@@ -28,7 +28,6 @@ public class CapacidadBootcampUseCase {
     private final TecnologiaGateway tecnologiaGateway;
     private final TransaccionGateway transaccionGateway;
 
-    // HU04: guarda los vinculos de un bootcamp con sus capacidades
     public Mono<Void> asociar(Long idBootcamp, List<Long> idsCapacidades) {
         if (idsCapacidades == null || idsCapacidades.isEmpty()) {
             return Mono.error(new CapacidadesRequeridasException());
@@ -42,7 +41,6 @@ public class CapacidadBootcampUseCase {
         return capacidadBootcampRepository.saveAll(vinculos);
     }
 
-    // HU05: capacidades (con sus tecnologias) de los bootcamps pedidos, en el mismo orden de los ids
     public Flux<BootcampCapacidades> consultarPorBootcamps(List<Long> idsBootcamp) {
         if (idsBootcamp == null || idsBootcamp.isEmpty()) {
             return Flux.empty();
@@ -54,7 +52,6 @@ public class CapacidadBootcampUseCase {
                         : armar(idsBootcamp, vinculos));
     }
 
-    // HU05: pagina de bootcamps ordenada por cantidad de capacidades
     public Flux<BootcampCapacidades> consultarOrdenadasPorCantidad(Direccion direccion, int page, int size) {
         if (page < 0 || size < 1) {
             return Flux.error(new PaginaInvalidaException());
@@ -64,7 +61,6 @@ public class CapacidadBootcampUseCase {
                 .flatMapMany(this::consultarPorBootcamps);
     }
 
-    // HU06: desvincula el bootcamp y borra las capacidades que ningun otro bootcamp usa (y sus tecnologias sin uso)
     public Mono<Void> liberar(Long idBootcamp) {
         return transaccionGateway.ejecutar(capacidadBootcampRepository.findByBootcamps(List.of(idBootcamp))
                 .map(CapacidadBootcamp::getIdCapacidad)
